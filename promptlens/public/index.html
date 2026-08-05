@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PromptLens — reverse-engineer a prompt from any image or video</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>"
+    />
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="wordmark">
+        <span class="lens" aria-hidden="true"></span>
+        <div>
+          <h1>PromptLens</h1>
+          <p>Drop in an image or a video. Get the prompt that would recreate it.</p>
+        </div>
+      </div>
+      <div class="model-badge" id="modelBadge" hidden></div>
+    </header>
+
+    <div class="banner" id="configBanner" hidden role="status"></div>
+
+    <main>
+      <section class="panel intake" aria-labelledby="intakeHeading">
+        <h2 id="intakeHeading" class="sr-only">Choose media</h2>
+
+        <div class="dropzone" id="dropzone" tabindex="0" role="button"
+             aria-label="Choose an image or video file, or drop one here">
+          <div class="dropzone-inner">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="drop-icon">
+              <path d="M12 16V4m0 0L8 8m4-4 4 4" />
+              <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+            <p class="drop-title">Drop an image or video</p>
+            <p class="drop-sub">or click to browse — JPEG, PNG, WebP, MP4, WebM, MOV</p>
+          </div>
+          <input type="file" id="fileInput" accept="image/*,video/*" hidden />
+        </div>
+
+        <div class="preview" id="preview" hidden>
+          <div class="preview-head">
+            <div>
+              <p class="preview-name" id="previewName"></p>
+              <p class="preview-meta" id="previewMeta"></p>
+            </div>
+            <button type="button" class="ghost" id="clearBtn">Replace</button>
+          </div>
+          <div class="preview-body" id="previewBody"></div>
+        </div>
+
+        <div class="controls">
+          <label class="field">
+            <span>Target generator</span>
+            <select id="target">
+              <option value="any capable model">Any capable model</option>
+              <option value="Midjourney">Midjourney</option>
+              <option value="Flux">Flux</option>
+              <option value="Stable Diffusion / SDXL">Stable Diffusion / SDXL</option>
+              <option value="GPT Image / DALL·E">GPT Image / DALL·E</option>
+              <option value="Sora">Sora</option>
+              <option value="Veo">Veo</option>
+              <option value="Runway / Kling">Runway / Kling</option>
+            </select>
+          </label>
+
+          <label class="field" id="frameField" hidden>
+            <span>Frames to sample</span>
+            <select id="frameCount">
+              <option value="6">6 — fastest</option>
+              <option value="9" selected>9 — balanced</option>
+              <option value="12">12 — most detail</option>
+              <option value="16">16 — long or fast-cut clips</option>
+            </select>
+          </label>
+
+          <label class="field wide">
+            <span>Extra direction <em>optional</em></span>
+            <input
+              type="text"
+              id="notes"
+              maxlength="2000"
+              placeholder="e.g. keep the composition but describe it as a 1970s oil painting"
+            />
+          </label>
+        </div>
+
+        <button type="button" class="primary" id="analyzeBtn" disabled>Reverse-engineer the prompt</button>
+
+        <div class="status" id="status" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <div>
+            <p id="statusText"></p>
+            <p class="status-sub" id="statusSub"></p>
+          </div>
+        </div>
+
+        <div class="error" id="error" hidden role="alert"></div>
+      </section>
+
+      <section class="results" id="results" hidden aria-live="polite"></section>
+    </main>
+
+    <footer>
+      <p>
+        Frames are extracted in your browser; only the sampled stills are sent for analysis.
+        Prompts are inferred from the pixels and may not reproduce the original exactly.
+      </p>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
