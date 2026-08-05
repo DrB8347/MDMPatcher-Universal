@@ -16,6 +16,23 @@ For a compiled build: `npm run build && npm start`.
 
 Node 20 or newer.
 
+## Verifying the live path
+
+`npm run smoke` runs one real analysis through the same code path the server uses and checks the result, so you can confirm the API side works without clicking through the UI:
+
+```bash
+npm run smoke -- ./photo.jpg          # a still
+npm run smoke -- --frames ./frames/   # a directory of stills, analyzed as a clip
+```
+
+It does three things in order, and exits non-zero if any of them fail:
+
+1. **Pre-flight** — walks both schemas for anything outside the subset structured outputs accepts (`minItems`, `pattern`, a missing `additionalProperties: false`, a property left out of `required`). This runs before the API call, so a schema mistake costs nothing instead of a 400 mid-analysis.
+2. **The call** — streams a real analysis and prints the headline, the universal prompt, confidence, token usage, and elapsed time. The full object is written to `promptlens-smoke-<timestamp>.json`.
+3. **Contract check** — walks the schema's `required` lists against the response and reports the exact path of anything missing, blank, or empty (`$.optics.focal_length is missing`, `$.color.palette[0].hex came back blank`). A field the model quietly skipped is the failure worth catching; a 200 alone doesn't tell you.
+
+The `--frames` mode exists because frame extraction is a browser job — point it at stills you've already pulled from a clip to exercise the video schema and message assembly from the command line. Timestamps are synthetic in that mode; the app derives real ones.
+
 ## How it works
 
 ```
@@ -52,6 +69,7 @@ render prompts + breakdown
 | `src/server.ts` | Express app, request validation, SSE transport |
 | `src/analyze.ts` | System prompt, multimodal message assembly, the streaming API call |
 | `src/schemas.ts` | JSON schemas for the image and video analyses |
+| `src/smoke.ts` | Live verification: schema pre-flight, one real call, contract check |
 | `public/app.js` | Frame extraction, SSE client, result rendering |
 | `public/styles.css` | Styles |
 
